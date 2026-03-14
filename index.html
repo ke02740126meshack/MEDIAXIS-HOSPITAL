@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAxis | The Future of Wound Care</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =========================================
+           1. CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            --primary: #00f2ff;
+            --secondary: #007bff;
+            --accent: #7000ff;
+            --bg-body: #050505;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-nav: rgba(5, 5, 5, 0.85);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow-sm: 0 5px 15px rgba(0,0,0,0.2);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.3);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.5);
+            --font-main: 'Outfit', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        body.light-mode {
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-nav: rgba(255, 255, 255, 0.95);
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* =========================================
+           2. UTILITIES & ANIMATIONS
+           ========================================= */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 5%; }
+        .flex { display: flex; align-items: center; }
+        .grid { display: grid; gap: 30px; }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(0, 242, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* =========================================
+           3. LOADER
+           ========================================= */
+        #loader {
+            position: fixed; inset: 0; background: var(--bg-body); z-index: 9999;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            transition: opacity 1s ease;
+        }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .loader-text { margin-top: 20px; color: var(--primary); letter-spacing: 2px; font-size: 0.9rem; animation: pulse 2s infinite; }
+
+        /* =========================================
+           4. NAVIGATION
+           ========================================= */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 25px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; transition: var(--transition);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid transparent;
+        }
+        nav.scrolled {
+            background: var(--bg-nav);
+            padding: 15px 5%;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+        .logo i { color: var(--primary); }
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            position: relative; transition: var(--transition);
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+            background: var(--primary); transition: var(--transition);
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .btn-nav {
+            padding: 10px 25px; background: var(--primary); color: #000;
+            border-radius: 30px; font-weight: 700; transition: var(--transition);
+        }
+        .btn-nav:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,242,255,0.3); }
+        
+        .theme-toggle {
+            background: transparent; border: 1px solid var(--border-color);
+            color: var(--text-main); width: 40px; height: 40px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            margin-left: 20px; transition: var(--transition);
+        }
+        .theme-toggle:hover { background: var(--border-color); transform: rotate(15deg); }
+
+        /* =========================================
+           5. HERO SECTION
+           ========================================= */
+        header {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; position: relative; overflow: hidden;
+            padding-top: 80px;
+        }
+        #bg-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; opacity: 0.5;
+        }
+        .hero-content { max-width: 900px; z-index: 2; padding: 20px; }
+        h1 {
+            font-size: 5rem; line-height: 1.1; margin-bottom: 25px;
+            background: linear-gradient(to right, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: fadeIn 1s ease forwards; opacity: 0;
+        }
+        .hero-sub {
+            font-size: 1.3rem; color: var(--text-muted); max-width: 700px;
+            margin: 0 auto 40px; animation: fadeIn 1s ease 0.2s forwards; opacity: 0;
+        }
+        .hero-btns {
+            display: flex; gap: 20px; justify-content: center;
+            animation: fadeIn 1s ease 0.4s forwards; opacity: 0;
+        }
+        .btn {
+            padding: 16px 40px; border-radius: 50px; font-weight: 700;
+            cursor: pointer; transition: var(--transition); border: none; font-size: 1rem;
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-primary {
+            background: var(--primary); color: #000;
+            box-shadow: 0 0 20px rgba(0,242,255,0.4);
+        }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,242,255,0.6); }
+        .btn-outline {
+            background: transparent; color: var(--text-main); border: 2px solid var(--border-color);
+            backdrop-filter: blur(5px);
+        }
+        .btn-outline:hover { background: var(--border-color); border-color: var(--text-main); }
+
+        /* =========================================
+           6. STATS SECTION
+           ========================================= */
+        .stats-section {
+            padding: 80px 5%; background: var(--bg-card);
+            margin: -100px 5% 100px; position: relative; z-index: 10;
+            border-radius: 20px; border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px; text-align: center;
+        }
+        .stat-item h3 { font-size: 3.5rem; color: var(--primary); font-weight: 800; margin-bottom: 10px; }
+        .stat-item p { color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+
+        /* =========================================
+           7. DISEASES GRID
+           ========================================= */
+        section { padding: 100px 5%; }
+        .section-header { text-align: center; margin-bottom: 80px; }
+        .section-header h2 { font-size: 3rem; margin-bottom: 15px; }
+        .section-header p { color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+        
+        .diseases-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 40px; border-radius: 20px; transition: var(--transition);
+            position: relative; overflow: hidden; group;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: var(--primary); transform: scaleX(0); transform-origin: left;
+            transition: var(--transition);
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 242, 255, 0.3);
+            box-shadow: var(--shadow-lg);
+        }
+        .card:hover::before { transform: scaleX(1); }
+        .card-icon {
+            font-size: 3.5rem; color: var(--primary); margin-bottom: 25px;
+            display: inline-block; transition: var(--transition);
+        }
+        .card:hover .card-icon { transform: scale(1.1) rotateY(180deg); }
+        .card h3 { font-size: 1.8rem; margin-bottom: 15px; color: var(--text-main); }
+        .card p { color: var(--text-muted); line-height: 1.8; }
+
+        /* =========================================
+           8. VIDEO MODAL
+           ========================================= */
+        .video-trigger {
+            text-align: center; margin-top: 80px;
+        }
+        .play-btn {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: var(--primary); color: #000;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 2rem; cursor: pointer; transition: var(--transition);
+            box-shadow: 0 0 30px rgba(0,242,255,0.4);
+        }
+        .play-btn:hover { transform: scale(1.1); }
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal.active { display: flex; opacity: 1; }
+        .modal-content {
+            width: 90%; max-width: 1200px; aspect-ratio: 16/9;
+            background: #000; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,242,255,0.2);
+            position: relative;
+        }
+        .close-modal {
+            position: absolute; top: -40px; right: 0;
+            color: white; font-size: 2rem; cursor: pointer;
+            transition: 0.3s;
+        }
+        .close-modal:hover { color: var(--primary); transform: rotate(90deg); }
+
+        /* =========================================
+           9. CHATBOT WIDGET
+           ========================================= */
+        .chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 2000; }
+        .chat-btn {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none; color: white; font-size: 28px;
+            cursor: pointer; box-shadow: 0 0 30px rgba(0,242,255,0.4);
+            animation: pulse 2s infinite; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .chat-btn:hover { transform: scale(1.1); }
+        .chat-window {
+            position: absolute; bottom: 90px; right: 0;
+            width: 400px; height: 600px;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 20px; display: none; flex-direction: column;
+            overflow: hidden; box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.3s ease;
+        }
+        .chat-header {
+            padding: 20px; background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-body {
+            flex: 1; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 15px;
+            background: radial-gradient(circle at top right, var(--bg-card), var(--bg-body));
+        }
+        .message {
+            max-width: 85%; padding: 12px 18px; border-radius: 15px;
+            font-size: 0.9rem; line-height: 1.5; animation: fadeIn 0.3s ease;
+        }
+        .bot-msg {
+            background: rgba(255,255,255,0.05); color: var(--text-main);
+            align-self: flex-start; border-bottom-left-radius: 2px;
+            border: 1px solid var(--border-color);
+        }
+        .user-msg {
+            background: var(--primary); color: #000;
+            align-self: flex-end; border-bottom-right-radius: 2px;
+            font-weight: 500;
+        }
+        .chat-input-area {
+            padding: 15px; background: rgba(0,0,0,0.2);
+            border-top: 1px solid var(--border-color);
+            display: flex; gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1; background: var(--bg-body); border: 1px solid var(--border-color);
+            padding: 12px 20px; border-radius: 30px; color: var(--text-main);
+            transition: var(--transition);
+        }
+        .chat-input-area input:focus { border-color: var(--primary); }
+        .send-btn {
+            background: var(--primary); border: none;
+            width: 45px; height: 45px; border-radius: 50%;
+            color: #000; cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .send-btn:hover { transform: rotate(-45deg); background: white; }
+
+        /* =========================================
+           10. FOOTER
+           ========================================= */
+        footer {
+            background: var(--bg-body); padding: 80px 5% 30px;
+            border-top: 1px solid var(--border-color);
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px; margin-bottom: 60px;
+        }
+        .footer-col h4 { color: var(--text-main); margin-bottom: 25px; font-size: 1.2rem; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 15px; }
+        .footer-col ul li a { color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .footer-col ul li a:hover { color: var(--primary); padding-left: 5px; }
+        .footer-bottom {
+            text-align: center; padding-top: 30px;
+            border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.9rem;
+        }
+
+        @media(max-width: 992px) {
+            h1 { font-size: 3.5rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .nav-links { display: none; }
+        }
+        @media(max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .stats-section { margin: -50px 5% 50px; }
+            .chat-window { width: 90vw; right: -10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">INITIALIZING NEURAL NET...</div>
+    </div>
+
+    <!-- NAV -->
+    <nav id="navbar">
+        <div class="logo"><i class="fas fa-dna"></i> MED<span style="color:var(--primary)">AXIS</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="products.html">Solutions</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="blog.html">Insights</a></li>
+            <li><a href="contact.html" class="btn-nav">Contact</a></li>
+        </ul>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+    </nav>
+
+    <!-- HERO -->
+    <header>
+        <canvas id="bg-canvas"></canvas>
+        <div class="hero-content">
+            <h1>Healing Made<br><span class="text-gradient">Intelligent</span></h1>
+            <p class="hero-sub">Next-generation wound therapy solutions eliminating burdensome processes and ushering in a new paradigm of care.</p>
+            <div class="hero-btns">
+                <button class="btn btn-primary" onclick="location.href='products.html'">Explore Solutions <i class="fas fa-arrow-right"></i></button>
+                <button class="btn btn-outline" onclick="openModal()"><i class="fas fa-play"></i> Watch Demo</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- STATS -->
+    <div class="container">
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3 class="counter" data-target="4500">0</h3>
+                    <p>Clinics Served</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="counter" data-target="12">0</h3>
+                    <p>Million+ Patients</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="counter" data-target="15">0</h3>
+                    <p>Years Experience</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="counter" data-target="98">0</h3>
+                    <p>% Success Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISEASES -->
+    <section id="conditions">
+        <div class="section-header">
+            <h2>Pathology <span class="text-gradient">Insights</span></h2>
+            <p>Understanding the complex biological barriers preventing recovery is the first step to healing.</p>
+        </div>
+        <div class="diseases-grid">
+            <div class="card">
+                <i class="fas fa-footsteps card-icon"></i>
+                <h3>Diabetic Foot Ulcers</h3>
+                <p>Neuropathy and poor circulation create a perfect storm for non-healing wounds. Our NPWT solutions restore micro-circulation and offload pressure effectively.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-tint card-icon"></i>
+                <h3>Venous Leg Ulcers</h3>
+                <p>Caused by venous insufficiency where blood pools in the legs. HydroPrep™ therapy manages high exudate levels while actively cleansing the wound bed.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-bed card-icon"></i>
+                <h3>Pressure Injuries</h3>
+                <p>Tissue damage from prolonged pressure. Our lightweight pumps allow for patient mobility, reducing pressure points and accelerating granulation.</p>
+            </div>
+        </div>
+        <div class="video-trigger">
+            <div class="play-btn" onclick="openModal()"><i class="fas fa-play"></i></div>
+            <p style="margin-top:15px; color:var(--text-muted);">See our technology in action</p>
+        </div>
+    </section>
+
+    <!-- VIDEO MODAL (UPDATED LINK) -->
+    <div class="modal" id="videoModal">
+        <div class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></div>
+        <div class="modal-content">
+            <!-- Using the specific ID ZGt4zZbb1Dk from your link -->
+            <iframe id="youtube-frame" width="100%" height="100%" 
+                src="" 
+                title="MedAxis Demo" 
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <div class="chat-widget">
+        <button class="chat-btn" onclick="toggleChat()"><i class="fas fa-robot"></i></button>
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <span><i class="fas fa-brain"></i> MediCore AI</span>
+                <span style="cursor:pointer;" onclick="toggleChat()"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="chat-body" id="chatBody">
+                <div class="message bot-msg">Hello! 👋 I am MediCore. Ask me about ANY disease, product, or problem!</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Type your question..." onkeypress="handleEnter(event)">
+                <button class="send-btn" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+        <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand Info -->
+                <div class="footer-col">
+                    <div class="logo" style="margin-bottom:20px;">
+                        <i class="fas fa-dna"></i> MED<span style="color:var(--primary)">AXIS</span>
+                    </div>
+                    <p style="color:var(--text-muted); line-height:1.8; margin-bottom: 20px;">
+                        Pioneering the future of wound care with AI-driven solutions and advanced negative pressure therapy systems. Healing made simple.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Solutions -->
+                <div class="footer-col">
+                    <h4>Solutions</h4>
+                    <ul>
+                        <li><a href="#">HydroPrep™ Therapy</a></li>
+                        <li><a href="#">Motion NPWT</a></li>
+                        <li><a href="#">Liberty Pump</a></li>
+                        <li><a href="#">Smart Dressings</a></li>
+                        <li><a href="#">Clinical Insights</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Company -->
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="blog.html">News & Blog</a></li>
+                        <li><a href="#">Careers <span style="font-size:10px; background:var(--primary); color:#000; padding:2px 6px; border-radius:10px; margin-left:5px;">Hiring</span></a></li>
+                        <li><a href="#">Partners</a></li>
+                        <li><a href="contact.html">Contact Sales</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Support -->
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Patient Resources</a></li>
+                        <li><a href="#">Instructions for Use (IFU)</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="footer-bottom">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+                    <p>&copy; 2024 MedAxis Healthcare Systems. All Rights Reserved.</p>
+                    <div style="display:flex; gap:20px; font-size:0.9rem;">
+                        <a href="#" style="color:var(--text-muted); text-decoration:none;">Privacy</a>
+                        <a href="#" style="color:var(--text-muted); text-decoration:none;">Terms</a>
+                        <a href="#" style="color:var(--text-muted); text-decoration:none;">Sitemap</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FOOTER SPECIFIC STYLES (Add this to your <style> block if not already present) -->
+    <style>
+        footer {
+            background: var(--bg-body); 
+            padding: 80px 5% 30px;
+            border-top: 1px solid var(--border-color);
+            transition: background-color 0.5s ease, border-color 0.5s ease;
+        }
+        .footer-grid {
+            display: grid; 
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 50px; 
+            margin-bottom: 60px;
+        }
+        .footer-col h4 { 
+            color: var(--text-main); 
+            margin-bottom: 25px; 
+            font-size: 1.1rem; 
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            transition: all 0.3s ease; 
+            display: inline-block;
+            font-size: 0.95rem;
+        }
+        .footer-col ul li a:hover { 
+            color: var(--primary); 
+            padding-left: 8px; 
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.4);
+        }
+        .footer-social { display: flex; gap: 15px; margin-top: 20px; }
+        .footer-social a {
+            width: 40px; height: 40px; 
+            background: var(--bg-card); 
+            border: 1px solid var(--border-color);
+            border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            color: var(--text-main); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+        .footer-social a:hover {
+            background: var(--primary); 
+            color: #000;
+            transform: translateY(-5px) rotate(360deg);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+        }
+        .footer-bottom {
+            text-align: center; 
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color); 
+            color: var(--text-muted); 
+            font-size: 0.9rem;
+            transition: border-color 0.5s ease, color 0.5s ease;
+        }
+        .footer-bottom a:hover { color: var(--primary) !important; }
+
+        @media(max-width: 992px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media(max-width: 576px) {
+            .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+            .footer-bottom div { flex-direction: column; text-align: center; }
+        }
+    </style>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // 1. THEME TOGGLE
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            body.classList.toggle('light-mode');
+            if (body.classList.contains('light-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const icon = document.getElementById('theme-icon');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        });
+
+        // 2. LOADER
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 1000);
+            }, 1500);
+        });
+
+        // 3. NAV SCROLL
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+            const stats = document.querySelector('.stats-section');
+            if(stats && window.scrollY + window.innerHeight > stats.offsetTop + 100) startCounters();
+        });
+
+        // 4. COUNTER
+        function startCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const increment = target / 50;
+                const updateCounter = () => {
+                    const c = +counter.innerText.replace(/,/g, '').replace(/\+/g, '');
+                    if (c < target) {
+                        counter.innerText = `${Math.ceil(c + increment)}${target > 100 ? '+' : ''}`;
+                        setTimeout(updateCounter, 30);
+                    } else {
+                        counter.innerText = `${target}${target > 100 ? '+' : ''}`;
+                    }
+                };
+                updateCounter();
+            });
+        }
+
+        // 5. VIDEO MODAL (UPDATED LOGIC)
+        function openModal() {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('youtube-frame');
+            modal.classList.add('active');
+            // Load video with Autoplay using the specific ID provided
+            iframe.src = "https://www.youtube.com/embed/ZGt4zZbb1Dk?autoplay=1&rel=0"; 
+        }
+        function closeModal() {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('youtube-frame');
+            modal.classList.remove('active');
+            iframe.src = ""; // Stop video
+        }
+
+        // 6. PARTICLE BACKGROUND
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particlesArray;
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() * 1.5) - 0.75;
+                this.speedY = (Math.random() * 1.5) - 0.75;
+                this.color = Math.random() > 0.5 ? '#00f2ff' : '#007bff';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < 100; i++) particlesArray.push(new Particle());
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                for (let j = i; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x;
+                    const dy = particlesArray[i].y - particlesArray[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(0, 242, 255, ${1 - distance/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+        initParticles();
+        animateParticles();
+
+        // 7. ADVANCED CHATBOT
+        function toggleChat() {
+            const win = document.getElementById('chatWindow');
+            win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function handleEnter(e) { if (e.key === 'Enter') sendMsg(); }
+        function sendMsg() {
+            const input = document.getElementById('chatInput');
+            const txt = input.value.trim();
+            if (!txt) return;
+            const body = document.getElementById('chatBody');
+            body.innerHTML += `<div class="message user-msg">${txt}</div>`;
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+            setTimeout(() => {
+                const response = getBotResponse(txt);
+                body.innerHTML += `<div class="message bot-msg">${response}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 800);
+        }
+        function getBotResponse(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('hello') || lower.includes('hi')) return "Greetings! How can I assist your healing journey today?";
+            if (lower.includes('diabet') || lower.includes('foot')) return "Diabetic foot ulcers require offloading and moisture balance. Our Motion NPWT pump is ideal here due to its portability.";
+            if (lower.includes('venous') || lower.includes('leg')) return "Venous leg ulcers involve high exudate. I recommend HydroPrep™ Therapy for its active cleansing capabilities.";
+            if (lower.includes('pressure') || lower.includes('bed sore')) return "Pressure injuries require offloading. Our lightweight pumps allow for patient mobility.";
+            if (lower.includes('burn')) return "Burn wounds require careful moisture management. Our dressings provide a sterile environment.";
+            if (lower.includes('infection') || lower.includes('bacteria')) return "Infection control is critical. Our Silverlon® antimicrobial dressings actively reduce bacterial load.";
+            if (lower.includes('price') || lower.includes('cost')) return "Pricing depends on your region. Please contact our sales team via the Contact page.";
+            if (lower.includes('product') || lower.includes('solution')) return "Our core portfolio includes HydroPrep™, Motion NPWT, and Liberty NPWT pumps.";
+            if (lower.includes('contact') || lower.includes('phone')) return "You can reach us at +1 (877) 735-1626 or visit the Contact page.";
+            if (lower.includes('sad') || lower.includes('worried')) return "I understand this can be difficult. Our technology is designed to speed up healing and reduce stress.";
+            return "That's an interesting topic. While my primary focus is wound care, I'm here to support you. Is there a specific health concern I can help with?";
+        }
+    </script>
+</body>
+</html>
